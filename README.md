@@ -23,6 +23,13 @@ npm run dev
 
 PGN, FEN, 최근 기록 및 엔진 캐시는 브라우저 안에서 처리합니다. Chess.com 가져오기를 사용할 때만 공개 API에 요청합니다. 브라우저 설정에 따라 로컬 저장소가 제한되면 최근 기록과 캐시가 저장되지 않을 수 있습니다.
 
+### Chess.com 조회가 차단될 때
+
+1. **경기 가져오기 → Chess.com**에서 사용자 이름과 경기 월을 입력합니다. 검색 전에도 **PGN 다운로드** 링크가 표시됩니다. 최근 월 자동 조회가 차단됐다면 월을 직접 선택합니다.
+2. **PGN 다운로드**로 [Chess.com 공식 월별 PGN](https://www.chess.com/news/view/published-data-api)을 엽니다. Chess.com이 새 탭에서 브라우저 확인을 요청할 수 있습니다. 이미 저장한 PGN도 사용할 수 있습니다.
+3. ChessLens에서 **PGN 파일 선택**을 누릅니다. 여러 경기가 있으면 선수 이름, 날짜(`YYYY-MM-DD`), 첫 수 등으로 검색해 원하는 경기를 선택합니다. 한 경기만 있으면 기보를 확인하고 **경기 열기**를 누릅니다.
+4. **경기 리뷰**를 실행합니다. 다른 경기를 보려면 **경기 가져오기 → PGN**을 다시 엽니다. 목록은 새로고침하거나 **목록 비우기**를 누를 때까지 탭 메모리에만 남고, 최근 기록에는 실제로 연 경기만 저장됩니다.
+
 ChessLens는 자체 착수 판정과 정확도 공식을 사용합니다. 이론 수순과 코치가 보여 주는 추천 수순의 근거는 [착수 판정 문서](docs/review-method.md)에 있습니다. 모듈 구성과 데이터 흐름은 [아키텍처](docs/architecture.md)에 있습니다.
 
 ## 빌드와 테스트
@@ -43,13 +50,15 @@ npm run preview
 2. 저장소 **Settings → Pages → Build and deployment**에서 소스로 **GitHub Actions**를 선택합니다.
 3. `main` 브랜치에서 워크플로를 실행합니다. 빌드와 Chromium 테스트를 통과하면 Pages에 배포하고 게시된 URL에서 WASM 분석을 다시 확인합니다. 이어서 Chess.com의 실제 공개 월별 기록에서 한 경기를 열어 첫 수 이후의 포지션을 분석합니다.
 
-Chess.com이 러너에 HTTP 403과 Cloudflare 브라우저 인증 요청을 함께 보내면 워크플로가 PGN 안내를 확인하고 실시간 API 검사를 건너뛰었다는 경고를 남깁니다. 이때는 게시된 화면의 **경기 가져오기 → Chess.com**에서 사용자 이름과 월을 입력해 직접 확인할 수 있습니다.
+Chess.com이 러너에 HTTP 403과 Cloudflare 브라우저 인증 요청을 함께 보내면 워크플로가 월별 PGN 링크와 파일 선택 버튼을 확인하고 실시간 API 검사를 건너뛰었다는 경고를 남깁니다. 별도 테스트는 배포된 사이트에서 403 응답을 재현하고 여러 경기 중 선택한 기보를 실제 Stockfish로 분석합니다.
 
 워크플로는 각 배포에 대응하는 소스 묶음을 같은 사이트에 게시합니다. 별도 정적 호스트에 배포할 때는 `npm run build`와 `npm run package:source`를 순서대로 실행한 후 `dist`를 올립니다. 정적 호스트는 `.wasm`에 `application/wasm`을 사용해야 합니다. 상대 URL로 빌드돼 저장소 하위 경로와 사이트 루트를 모두 지원합니다. [GitHub Pages 공식 가이드](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
 ## English
 
 ChessLens reviews completed standard chess games, imports PGN and FEN, and analyzes independent variations using a local Stockfish worker. Run `npm ci` and `npm run dev` with Node.js 24 LTS. Use **Review game** to score the sample or an imported game, or **Analyze position** for the current board. Use the language switch to choose English or Korean. The [architecture](docs/architecture.md) describes data flow and deployment.
+
+If Chess.com blocks archive requests, go to **Import game → Chess.com**, enter a username and month, and select **Download PGN**. Use **Choose PGN file** to load the saved file. Filter by player, date, or opening moves and select a game. Reopen the PGN tab to pick another game from the same file before refreshing the page.
 
 ## 라이선스
 

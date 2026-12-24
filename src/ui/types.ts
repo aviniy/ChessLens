@@ -115,7 +115,14 @@ export interface ChessLensViewProps {
   stats: StatsView | null
   chart: ChartPointView[]
   recent: LibraryGameView[]
-  archive: { games: LibraryGameView[]; loading: boolean; error?: string }
+  archive: {
+    games: LibraryGameView[]
+    loading: boolean
+    error?: string
+    username?: string
+    month?: string
+    resolvedMonth?: string
+  }
   importError?: string
   onImportPgn: (text: string) => Promise<boolean>
   onImportFen: (text: string) => Promise<boolean>

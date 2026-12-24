@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { DEFAULT_POSITION } from 'chess.js'
-import { ArrowUpRight, Clock, FileText, Globe2, Grid2X2, Upload, X } from 'lucide-react'
+import { ArrowUpRight, Clock, Download, FileText, Globe2, Grid2X2, X } from 'lucide-react'
+import { monthlyPgnUrl } from '../data/chesscom'
+import { splitPgnCollection } from '../game/pgnCollection'
+import { PgnPicker, PgnUpload } from './PgnPicker'
+import type { PgnCollection } from './PgnPicker'
 import { copy } from './copy'
 import type { ChessLensViewProps, Language, LibraryGameView } from './types'
 
@@ -11,6 +15,8 @@ interface DialogProps extends Pick<ChessLensViewProps,
   'language' | 'recent' | 'archive' | 'importError' | 'onImportPgn' | 'onImportFen' |
   'onSearchArchive' | 'onImportArchive' | 'onOpenRecent' | 'onOpenDemo'> {
   tab: DialogTab
+  collection?: PgnCollection
+  onCollection: (collection?: PgnCollection) => void
   onTab: (tab: DialogTab) => void
   onClose: () => void
 }
@@ -43,18 +49,22 @@ function GameList({ games, language, busy, onOpen }: {
   )
 }
 
-export function ImportDialog({ tab, onTab, onClose, language, recent, archive, importError,
+export function ImportDialog({ tab, onTab, onClose, collection, onCollection, language, recent, archive, importError,
   onImportPgn, onImportFen, onSearchArchive, onImportArchive, onOpenRecent, onOpenDemo }: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [pgn, setPgn] = useState('')
   const [fen, setFen] = useState('')
-  const [username, setUsername] = useState('')
-  const [month, setMonth] = useState('')
+  const [username, setUsername] = useState(archive.username ?? '')
+  const [month, setMonth] = useState(archive.month ?? '')
   const [busy, setBusy] = useState(false)
-  const [searched, setSearched] = useState(false)
+  const [showImportError, setShowImportError] = useState(false)
   const [fileName, setFileName] = useState('')
   const [error, setError] = useState('')
   const t = copy[language]
+  const searched = username.trim() === archive.username && month === (archive.month ?? '')
+  const downloadMonth = month || (searched ? archive.resolvedMonth : undefined)
+  const downloadUrl = monthlyPgnUrl(username, downloadMonth)
+  const message = error || (showImportError && importError)
 
   useEffect(() => {
     const element = dialog.current
@@ -62,13 +72,53 @@ export function ImportDialog({ tab, onTab, onClose, language, recent, archive, i
     return () => element?.close()
   }, [])
 
-  async function open(action: () => Promise<boolean>) {
+  function clearErrors() {
     setError('')
+    setShowImportError(false)
+  }
+
+  async function open(action: () => Promise<boolean>) {
+    clearErrors()
     setBusy(true)
     try {
       if (await action()) onClose()
+      else setShowImportError(true)
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : String(failure))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function preparePgn(text: string, name?: string) {
+    const entries = splitPgnCollection(text)
+    if (entries.length === 0) {
+      setError(t.emptyPgn)
+      return
+    }
+    if (entries.length > 1) {
+      setPgn('')
+      setFileName('')
+      onCollection({ entries, fileName: name })
+    } else if (name) {
+      onCollection(undefined)
+      setPgn(entries[0].pgn)
+      setFileName(name)
+    } else {
+      void open(() => onImportPgn(entries[0].pgn))
+    }
+  }
+
+  async function readFile(file: File) {
+    clearErrors()
+    setBusy(true)
+    try {
+      const text = await file.text()
+      if (!dialog.current) return
+      onTab('pgn')
+      preparePgn(text, file.name)
+    } catch {
+      setError(t.fileError)
     } finally {
       setBusy(false)
     }
@@ -77,7 +127,7 @@ export function ImportDialog({ tab, onTab, onClose, language, recent, archive, i
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!username.trim()) return
-    setSearched(true)
+    clearErrors()
     onSearchArchive(username.trim(), month || undefined)
   }
 
@@ -97,31 +147,25 @@ export function ImportDialog({ tab, onTab, onClose, language, recent, archive, i
         </header>
         <div className="cl-dialog-tabs" role="group" aria-label={t.importGame}>
           {tabs.map(({ value, label, icon: Icon }) => (
-            <button key={value} type="button" aria-pressed={tab === value} onClick={() => { onTab(value); setError('') }}><Icon aria-hidden="true" />{label}</button>
+            <button key={value} type="button" aria-pressed={tab === value} disabled={busy} onClick={() => { onTab(value); clearErrors() }}><Icon aria-hidden="true" />{label}</button>
           ))}
         </div>
 
-        {tab === 'pgn' && (
-          <form className="cl-import-form" onSubmit={(event) => { event.preventDefault(); void open(() => onImportPgn(pgn)) }}>
+        {message && <p className="cl-error" role="alert">{message}</p>}
+        {tab === 'pgn' && (collection ? (
+          <PgnPicker collection={collection} language={language} busy={busy} onFile={readFile}
+            onSelect={(text) => void open(() => onImportPgn(text))}
+            onClear={() => { clearErrors(); onCollection(undefined) }} />
+        ) : (
+          <form className="cl-import-form" onSubmit={(event) => { event.preventDefault(); clearErrors(); preparePgn(pgn) }}>
             <label htmlFor="cl-pgn-input">{t.pgnLabel}</label>
-            <textarea id="cl-pgn-input" rows={7} placeholder={t.pgnPlaceholder} value={pgn} onChange={(event) => setPgn(event.target.value)} />
+            <textarea id="cl-pgn-input" rows={7} placeholder={t.pgnPlaceholder} value={pgn} onChange={(event) => { setPgn(event.target.value); setFileName(''); clearErrors() }} />
             <div className="cl-form-actions">
-              <label className="cl-btn cl-btn-secondary cl-upload" title={fileName || t.upload}>
-                <Upload aria-hidden="true" /><span>{fileName || t.upload}</span>
-                <input type="file" accept=".pgn,text/plain,application/x-chess-pgn" aria-label={t.upload} onChange={async (event) => {
-                  const input = event.currentTarget
-                  const file = input.files?.[0]
-                  if (!file) return
-                  setError('')
-                  try { setPgn(await file.text()); setFileName(file.name) }
-                  catch { setError(t.fileError) }
-                  finally { input.value = '' }
-                }} />
-              </label>
+              <PgnUpload language={language} fileName={fileName} busy={busy} onFile={readFile} />
               <button type="submit" className="cl-btn cl-btn-primary" disabled={busy || !pgn.trim()}>{t.openGame}</button>
             </div>
           </form>
-        )}
+        ))}
 
         {tab === 'fen' && (
           <form className="cl-import-form" onSubmit={(event) => { event.preventDefault(); void open(() => onImportFen(fen)) }}>
@@ -140,19 +184,30 @@ export function ImportDialog({ tab, onTab, onClose, language, recent, archive, i
             <form className="cl-import-form" onSubmit={search}>
               <div className="cl-form-columns">
                 <div><label htmlFor="cl-username">{t.username}</label><input id="cl-username" type="text" value={username} placeholder="username" autoComplete="off" onChange={(event) => setUsername(event.target.value)} /></div>
-                <div><label htmlFor="cl-month">{t.month}</label><input id="cl-month" type="month" value={month} onChange={(event) => setMonth(event.target.value)} /></div>
+                <div><label htmlFor="cl-month">{t.month}</label><input id="cl-month" type="month" placeholder="YYYY-MM" value={month} onChange={(event) => setMonth(event.target.value)} /></div>
               </div>
               <div className="cl-form-actions cl-archive-actions">
                 <small>{t.monthsHint}</small>
-                <button type="submit" className="cl-btn cl-btn-primary" disabled={!username.trim() || archive.loading || busy}>{t.findGames}</button>
+                <button type="submit" className="cl-btn cl-btn-primary" disabled={!username.trim() || (searched && archive.loading) || busy}>{t.findGames}</button>
               </div>
             </form>
-            {archive.error && <p className="cl-error" role="alert">{archive.error}</p>}
-            {archive.loading && <p className="cl-empty" role="status">{t.loading}</p>}
-            {!archive.error && !archive.loading && <>
+            {searched && archive.error && <p className="cl-error" role="alert">{archive.error}</p>}
+            <div className="cl-monthly-pgn">
+              <small>{downloadUrl ? t.downloadHint : t.chooseMonth}</small>
+              <div className="cl-form-actions">
+                {downloadUrl && (
+                  <a className="cl-btn cl-btn-secondary" href={downloadUrl} target="_blank" rel="noopener noreferrer">
+                    <Download aria-hidden="true" />{t.downloadPgn} · {downloadMonth}
+                  </a>
+                )}
+                <PgnUpload language={language} busy={busy} onFile={readFile} />
+              </div>
+            </div>
+            {searched && archive.loading && <p className="cl-empty" role="status">{t.loading}</p>}
+            {searched && !archive.error && !archive.loading && <>
               {archive.games.length > 0
                 ? <GameList games={archive.games} language={language} busy={busy} onOpen={(id) => void open(() => onImportArchive(id))} />
-                : <p className="cl-empty">{searched ? t.abortSearch : t.noArchive}</p>}
+                : <p className="cl-empty">{t.abortSearch}</p>}
             </>}
           </div>
         )}
@@ -161,7 +216,6 @@ export function ImportDialog({ tab, onTab, onClose, language, recent, archive, i
           ? <GameList games={recent} language={language} busy={busy} onOpen={(id) => void open(() => onOpenRecent(id))} />
           : <p className="cl-empty">{t.noRecent}</p>)}
 
-        {(error || importError) && <p className="cl-error" role="alert">{error || importError}</p>}
         <footer className="cl-dialog-footer">
           <button type="button" className="cl-btn cl-btn-quiet" disabled={busy} onClick={() => { onOpenDemo(); onClose() }}>{t.loadDemo}<ArrowUpRight aria-hidden="true" /></button>
         </footer>

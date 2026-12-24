@@ -235,7 +235,7 @@ a { color: inherit; }
 
 .cl-dialog { position: fixed; inset: 0; width: min(570px, calc(100% - 28px)); max-height: min(85dvh, 760px); margin: auto; padding: 0; overflow: auto; border: 1px solid #484955; border-radius: 13px; background: #1c1e26; color: var(--cl-text); box-shadow: 0 28px 90px #0009; }
 .cl-dialog::backdrop { background: #090a0dcc; backdrop-filter: blur(3px); }
-.cl-dialog-inner { display: grid; gap: 13px; padding: 16px; }
+.cl-dialog-inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; padding: 16px; }
 .cl-dialog-header { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
 .cl-dialog-header h2 { margin: 0; font-size: 22px; font-weight: 710; letter-spacing: -.025em; }
 .cl-dialog-header p { margin: 3px 0 0; font-size: 13px; color: var(--cl-muted); }
@@ -244,7 +244,7 @@ a { color: inherit; }
 .cl-dialog-tabs button:hover { background: #272932; color: var(--cl-text); }
 .cl-dialog-tabs button[aria-pressed='true'] { border-color: #625039; background: #382f25; color: #f3c688; }
 .cl-dialog-tabs svg { width: 14px; height: 14px; flex: none; }
-.cl-import-form { display: grid; gap: 7px; }
+.cl-import-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
 .cl-import-form label:not(.cl-upload) { display: block; color: #e0dfe1; font-size: 12px; font-weight: 650; }
 .cl-import-form textarea, .cl-import-form input:not([type='file']) { width: 100%; min-width: 0; border: 1px solid #424552; border-radius: 7px; padding: 8px 9px; background: #16181f; color: var(--cl-text); font-size: 13px; }
 .cl-import-form textarea { min-height: 80px; resize: vertical; font-family: Consolas, monospace; }
@@ -256,9 +256,16 @@ a { color: inherit; }
 .cl-upload span { overflow: hidden; text-overflow: ellipsis; }
 .cl-upload:focus-within { outline: 2px solid var(--cl-amber); outline-offset: 2px; }
 .cl-upload input { position: absolute; display: block; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-.cl-form-columns { display: grid; grid-template-columns: 1.15fr 1fr; gap: 9px; }
+.cl-form-columns { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 9px; }
 .cl-form-columns label { margin-bottom: 4px; }
-.cl-archive-content { display: grid; gap: 9px; }
+.cl-archive-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+.cl-monthly-pgn { display: grid; gap: 9px; padding: 11px; border: 1px solid var(--cl-line); border-radius: 8px; background: #171920; }
+.cl-monthly-pgn small, .cl-collection-name { font-size: 12px; color: var(--cl-muted); }
+.cl-monthly-pgn a { color: var(--cl-amber); }
+.cl-monthly-pgn .cl-upload { max-width: 100%; }
+.cl-collection-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl-picker .cl-library strong, .cl-picker .cl-library small { white-space: normal; overflow-wrap: anywhere; }
+.cl-picker .cl-library-result { max-width: 68px; overflow: hidden; text-overflow: ellipsis; }
 .cl-library { display: grid; gap: 5px; max-height: 270px; overflow: auto; padding: 1px; margin: 0; list-style: none; }
 .cl-library li > button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; width: 100%; min-height: 45px; padding: 6px 8px; border: 1px solid var(--cl-line); border-radius: 6px; background: #232630; color: var(--cl-text); text-align: left; }
 .cl-library li > button:hover:not(:disabled) { border-color: #695538; background: #312a25; }
@@ -318,6 +325,10 @@ a { color: inherit; }
   .cl-engine-card, .cl-coach-card, .cl-lines-card, .cl-review-moves, .cl-stat-section { padding: 9px; }
   .cl-dialog-inner { padding: 11px; }
   .cl-dialog-tabs svg { display: none; }
+  .cl-monthly-pgn .cl-btn { width: 100%; }
+  .cl-picker .cl-btn { font-size: 12px; padding: 0 6px; gap: 4px; }
+  .cl-picker .cl-library li > button { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .cl-picker .cl-library svg { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

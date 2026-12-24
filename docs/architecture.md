@@ -29,3 +29,7 @@ The importer produces one game with an initial FEN and an ordered array of moves
 The app sends each position and its available UCI history to Stockfish. A game review searches positions sequentially and publishes each completed result. The cache distinguishes the engine build, search options, FEN and move history. Interrupted results are discarded. ChessLens keeps recent imports separate from cached analysis so a recent entry can reopen even if the browser has cleared the engine cache.
 
 Chess.com imports read public monthly archives on demand. PGN and FEN input, game review, and the rule-based coach stay in the browser.
+
+The archive query tracks the requested month and the most recent month resolved by the API separately. A validated player name and either month are enough to build a direct link to the Chess.com monthly PGN endpoint. The browser opens the link in a new tab so cross-origin fetch failures do not disable downloads.
+
+`splitPgnCollection` indexes headers, results and the first six half-moves in file order without replaying every game. The picker searches that in-memory index and initially renders 50 entries. Choosing a game sends only its PGN to `readPgn` for size, variant and legality checks. An invalid entry leaves the picker open. Only games opened successfully enter the recent-games store.

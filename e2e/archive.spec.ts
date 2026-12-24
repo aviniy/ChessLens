@@ -29,6 +29,8 @@ test('imports a completed game from the live Chess.com archive on Pages', async 
   const archive = await request.response()
   if (challenged) {
     await expect(page.getByRole('alert')).toContainText('You can still import a PGN')
+    await expect(page.getByRole('link', { name: /Download PGN/ })).toHaveAttribute('href', archiveURL + '/pgn')
+    await expect(page.getByLabel('Choose PGN file')).toBeEnabled()
     const reason = 'Chess.com issued an HTTP 403 browser challenge. PGN fallback shown. Live import unverified on this runner.'
     console.warn(`::warning::${reason}`)
     test.skip(true, reason)

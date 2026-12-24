@@ -5,6 +5,7 @@ import { Board } from './Board'
 import { EvaluationChart } from './EvaluationChart'
 import { ImportDialog } from './ImportDialog'
 import type { DialogTab } from './ImportDialog'
+import type { PgnCollection } from './PgnPicker'
 import { copy } from './copy'
 import type { ChessLensViewProps, Language, PlayerView, Side } from './types'
 import './theme.css'
@@ -31,6 +32,7 @@ export function ChessLensView(props: ChessLensViewProps) {
   const [orientation, setOrientation] = useState<Side>('w')
   const [showArrow, setShowArrow] = useState(true)
   const [dialog, setDialog] = useState<DialogTab | null>(null)
+  const [collection, setCollection] = useState<PgnCollection>()
   const { game, board, ply, language, onLanguage, chart, onNavigate, onNavigateVariation, onExitVariation } = props
   const t = copy[language]
   const variation = board.variation
@@ -114,7 +116,8 @@ export function ChessLensView(props: ChessLensViewProps) {
         <span>ChessLens</span>
         <div><a href={`${legalBase}source/ChessLens-source.tar.gz`}>{t.exportSource}</a><a href={`${legalBase}licenses/THIRD-PARTY-NOTICES.md`}>{t.licenses}</a></div>
       </footer>
-      {dialog && <ImportDialog {...props} tab={dialog} onTab={setDialog} onClose={() => setDialog(null)} />}
+      {dialog && <ImportDialog {...props} tab={dialog} onTab={setDialog} onClose={() => setDialog(null)}
+        collection={collection} onCollection={setCollection} />}
     </div>
   )
 }

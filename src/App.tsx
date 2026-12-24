@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Square } from 'chess.js'
-import { fetchArchive } from './data/chesscom'
+import { fetchArchive, latestArchiveMonth } from './data/chesscom'
 import type { ArchiveGame } from './data/chesscom'
 import { analysisCache, loadRecent, rememberGame } from './data/storage'
 import type { RecentGame } from './data/storage'
@@ -12,7 +12,7 @@ import type { Game, GameMove } from './game/game'
 import { coachText, loadOpeningBook, PHASES, reviewGame } from './review'
 import type { OpeningBook } from './review'
 import { ChessLensView } from './ui/ChessLensView'
-import type { CoachView, EngineView, Language, MoveView, Promotion } from './ui/types'
+import type { ChessLensViewProps, CoachView, EngineView, Language, MoveView, Promotion } from './ui/types'
 
 interface Branch {
   id: string
@@ -26,6 +26,7 @@ interface BranchCursor {
 }
 
 type JobState = Pick<EngineView, 'status' | 'total' | 'completed' | 'currentDepth'> & { error?: string }
+type ArchiveState = Omit<ChessLensViewProps['archive'], 'games'> & { games: ArchiveGame[] }
 
 const errors: Record<string, Record<Language, string>> = {
   'invalid-pgn': { en: 'This PGN could not be read. Check the headers and move notation.', ko: 'PGN을 읽을 수 없습니다. 태그와 착수 표기를 확인해 주세요.' },
@@ -36,6 +37,7 @@ const errors: Record<string, Record<Language, string>> = {
   'archive-invalid-username': { en: 'Enter a Chess.com username.', ko: 'Chess.com 사용자 이름을 입력해 주세요.' },
   'archive-invalid-month': { en: 'Enter an archive month in YYYY-MM format.', ko: '조회할 달을 YYYY-MM 형식으로 입력해 주세요.' },
   'archive-not-found': { en: 'No public archive was found for that player or month.', ko: '해당 사용자 또는 월의 공개 기록을 찾을 수 없습니다.' },
+  'archive-forbidden': { en: 'Chess.com blocked the request (403). You can still import a PGN.', ko: 'Chess.com이 조회 요청을 차단했습니다(403). PGN 파일로 경기를 불러올 수 있습니다.' },
   'archive-rate-limited': { en: 'Chess.com is limiting requests. Try again shortly.', ko: 'Chess.com 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.' },
   'archive-request-failed': { en: 'The public archive could not be loaded. You can still import a PGN.', ko: '공개 기록을 불러올 수 없습니다. PGN을 직접 불러올 수 있습니다.' },
   'engine-failed': { en: 'Stockfish could not finish the analysis. Try restarting or reducing the depth.', ko: 'Stockfish가 분석을 완료하지 못했습니다. 다시 시작하거나 분석 깊이를 낮춰 보세요.' },
@@ -70,7 +72,7 @@ export function App() {
   const [branches, setBranches] = useState<Branch[]>([])
   const [branchCursor, setBranchCursor] = useState<BranchCursor>()
   const [recent, setRecent] = useState<RecentGame[]>([])
-  const [archive, setArchive] = useState<{ games: ArchiveGame[]; loading: boolean; error?: string }>({ games: [], loading: false })
+  const [archive, setArchive] = useState<ArchiveState>({ games: [], loading: false })
   const [importError, setImportError] = useState<string>()
   const [depth, setDepth] = useState(10)
   const [multiPv, setMultiPv] = useState(3)
@@ -182,16 +184,27 @@ export function App() {
     }
   }
 
-  function searchArchive(username: string, month?: string) {
+  async function searchArchive(username: string, month?: string) {
     archiveJob.current?.abort()
     const controller = new AbortController()
     archiveJob.current = controller
-    setArchive({ games: [], loading: true })
-    void fetchArchive(username, month, controller.signal).then((games) => {
-      if (!controller.signal.aborted) setArchive({ games, loading: false })
-    }).catch((error: unknown) => {
-      if (!controller.signal.aborted) setArchive({ games: [], loading: false, error: errorCode(error, 'archive-request-failed') })
-    })
+    const { signal } = controller
+    const query = { username, month }
+    let resolvedMonth = month
+    setArchive({ ...query, games: [], loading: true })
+    try {
+      if (!month) {
+        resolvedMonth = await latestArchiveMonth(username, signal)
+        if (signal.aborted) return
+        setArchive({ ...query, resolvedMonth, games: [], loading: true })
+      }
+      const games = resolvedMonth ? await fetchArchive(username, resolvedMonth, signal) : []
+      if (!signal.aborted) setArchive({ ...query, resolvedMonth, games, loading: false })
+    } catch (error) {
+      if (!signal.aborted) setArchive({
+        ...query, resolvedMonth, games: [], loading: false, error: errorCode(error, 'archive-request-failed'),
+      })
+    }
   }
 
   function navigate(next: number) {
