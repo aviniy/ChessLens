@@ -3,6 +3,7 @@ import { Chess } from 'chess.js'
 import type { Square } from 'chess.js'
 import { Chessground } from '@lichess-org/chessground'
 import type { Api } from '@lichess-org/chessground/api'
+import { renderResized } from '@lichess-org/chessground/render'
 import { defaults } from '@lichess-org/chessground/state'
 import type { Dests, Key } from '@lichess-org/chessground/types'
 import { copy, gradeName, gradeSymbols, scoreLabel, scoreValue } from './copy'
@@ -37,7 +38,9 @@ function moveSquares(uci?: string): [Square, Square] | undefined {
 function badgePosition(square: Square, orientation: Side) {
   const file = square.charCodeAt(0) - 'a'.charCodeAt(0)
   const rank = Number(square[1]) - 1
-  return { left: `${(orientation === 'w' ? file : 7 - file) * 12.5}%`, top: `${(orientation === 'w' ? 7 - rank : rank) * 12.5}%` }
+  const x = orientation === 'w' ? file : 7 - file
+  const y = orientation === 'w' ? 7 - rank : rank
+  return { transform: `translate(${x * 100}%, ${y * 100}%)` }
 }
 
 function EvalBar({ board, orientation, language }: Pick<BoardProps, 'board' | 'orientation' | 'language'>) {
@@ -72,8 +75,26 @@ export function Board({ board, orientation, language, showArrow, onMove }: Board
   useLayoutEffect(() => { action.current = onMove }, [onMove])
 
   useLayoutEffect(() => {
-    if (!element.current) return
-    const instance = Chessground(element.current, {
+    const ground = element.current
+    const shell = ground?.parentElement
+    if (!ground || !shell) return
+
+    // Chessground observes its wrapper. The pixel-rounded board may finish resizing later.
+    const observer = new ResizeObserver(([entry]) => {
+      const state = api.current?.state
+      if (!state || entry.target !== state.dom.elements.board || !entry.contentRect.width) return
+      shell.style.setProperty('--cl-square', `${entry.contentRect.width / 8}px`)
+      state.dom.bounds.clear()
+      renderResized(state)
+    })
+    const instance = Chessground(ground, {
+      events: {
+        insert({ board }) {
+          // Changing orientation replaces the board element.
+          observer.disconnect()
+          observer.observe(board)
+        },
+      },
       coordinates: true,
       ranksPosition: 'left',
       animation: { enabled: !window.matchMedia('(prefers-reduced-motion: reduce)').matches, duration: 175 },
@@ -92,6 +113,7 @@ export function Board({ board, orientation, language, showArrow, onMove }: Board
     })
     api.current = instance
     return () => {
+      observer.disconnect()
       instance.destroy()
       api.current = null
     }

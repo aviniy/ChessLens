@@ -66,6 +66,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright test --grep 'real WASM|monthly PGN' --retries=2
+      - run: npx playwright test --grep 'real WASM|monthly PGN|board alignment' --retries=2
       - name: Import a completed game from the public Chess.com API
         run: xvfb-run -a npx playwright test --headed --grep 'live Chess.com'
