@@ -1,0 +1,36 @@
+import { expect, test } from '@playwright/test'
+
+test('imports a completed game from the live Chess.com archive on Pages', async ({ page }) => {
+  test.skip(!process.env.CHESSLENS_PAGES_URL, 'Run the external API check against a published site.')
+  const archiveURL = 'https://api.chess.com/pub/player/hikaru/games/2024/05'
+  page.on('requestfailed', (request) => {
+    if (request.url() === archiveURL) console.log('Archive request failed', request.failure()?.errorText)
+  })
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Import game' }).click()
+  await page.getByRole('button', { name: 'Chess.com', exact: true }).click()
+  await page.getByLabel('Chess.com username').fill('hikaru')
+  await page.getByLabel('Archive month (optional)').fill('2024-05')
+  const response = page.waitForResponse(archiveURL, { timeout: 25_000 })
+  await page.getByRole('button', { name: 'Find games' }).click()
+  const archive = await response
+  expect(archive.status()).toBe(200)
+  const games = page.locator('.cl-library li')
+  await expect(games.first()).toBeVisible()
+  const first = games.first().getByRole('button')
+  const name = await first.locator('strong').innerText()
+  expect(name.toLowerCase()).toContain('hikaru')
+  console.log('Published archive', archive.url(), await games.count(), 'completed games. Opening', name)
+  await first.click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  const [white, black] = name.split('·').map((player) => player.trim())
+  await expect(page.locator('.cl-player[data-side="w"] strong')).toHaveText(white)
+  await expect(page.locator('.cl-player[data-side="b"] strong')).toHaveText(black)
+  await expect(page.getByRole('button', { name: 'Next move' })).toBeEnabled()
+  await page.getByRole('button', { name: 'Next move' }).click()
+  await expect(page.locator('.cl-ply-count b')).toHaveText('1')
+  await page.getByRole('combobox', { name: 'Depth', exact: true }).selectOption('8')
+  await page.getByRole('button', { name: 'Analyze position' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Complete' })).toBeVisible()
+  await expect(page.locator('.cl-lines-card .cl-engine-line')).toHaveCount(3)
+})
