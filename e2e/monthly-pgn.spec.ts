@@ -151,4 +151,11 @@ test('monthly PGN works on a small Korean screen when even the archive list is u
   await dialog.getByRole('searchbox').fill('2024-05-08')
   await expect(dialog.locator('.cl-library li')).toHaveCount(18)
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+
+  await dialog.getByLabel('PGN 파일 선택').setInputFiles({
+    name: 'variants.pgn', mimeType: 'application/x-chess-pgn',
+    buffer: Buffer.from('[Variant "Crazyhouse"]\n' + monthlyPgn),
+  })
+  await expect(dialog.getByRole('button', { name: /Crazyhouse.*지원하지 않는 변형 체스/ })).toBeDisabled()
+  await expect(dialog.getByRole('button', { name: /Mate White/ })).toBeEnabled()
 })

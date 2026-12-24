@@ -39,7 +39,7 @@ export function PgnPicker({ collection, language, busy, onSelect, onClear, onFil
     const term = query.trim().toLowerCase()
     if (!term) return entries
     return entries.filter((game) => [
-      game.white, game.black, game.date, game.time, game.result, game.event, game.preview,
+      game.white, game.black, game.date, game.time, game.result, game.event, game.preview, game.unsupportedVariant,
     ].join(' ').toLowerCase().includes(term))
   }, [entries, query])
 
@@ -60,14 +60,16 @@ export function PgnPicker({ collection, language, busy, onSelect, onClear, onFil
             const details = [game.date, game.time, game.timeControl, game.event].filter(Boolean).join(' · ')
             return (
               <li key={game.id}>
-                <button type="button" disabled={busy} onClick={() => onSelect(game.pgn)}>
+                <button type="button" disabled={busy || !!game.unsupportedVariant} onClick={() => onSelect(game.pgn)}>
                   <small>#{game.id}</small>
                   <span>
                     <strong>{white}{game.whiteRating && ' (' + game.whiteRating + ')'} <span>·</span> {black}{game.blackRating && ' (' + game.blackRating + ')'}</strong>
                     {details && <small>{details}</small>}
-                    {game.preview && <small>{game.preview}</small>}
+                    {game.unsupportedVariant
+                      ? <small>{game.unsupportedVariant} · {t.unsupported}</small>
+                      : game.preview && <small>{game.preview}</small>}
                   </span>
-                  <span className="cl-library-result">{game.result}</span>
+                  <span className="cl-library-result">{game.result || t.unknownResult}</span>
                   <ArrowUpRight aria-hidden="true" />
                 </button>
               </li>

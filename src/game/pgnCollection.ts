@@ -1,3 +1,5 @@
+import { isStandardVariant } from './game'
+
 export interface PgnEntry {
   id: string
   pgn: string
@@ -11,6 +13,7 @@ export interface PgnEntry {
   result?: string
   event?: string
   preview?: string
+  unsupportedVariant?: string
 }
 
 const results = new Set(['1-0', '0-1', '1/2-1/2', '*'])
@@ -34,6 +37,7 @@ export function splitPgnCollection(input: string): PgnEntry[] {
     if (start === undefined) return
     const date = headers.get('UTCDate') ?? headers.get('Date')
     const result = marker ?? headers.get('Result')
+    const variant = headers.get('Variant')
     games.push({
       id: String(games.length + 1),
       pgn: input.slice(start, end).trim(),
@@ -46,6 +50,7 @@ export function splitPgnCollection(input: string): PgnEntry[] {
       timeControl: headers.get('TimeControl'),
       result: result === '*' ? undefined : result,
       event: headers.get('Event'),
+      unsupportedVariant: isStandardVariant(variant) ? undefined : variant,
       preview: preview.join(' ') || undefined,
     })
     start = undefined

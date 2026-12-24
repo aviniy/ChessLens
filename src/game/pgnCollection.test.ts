@@ -92,4 +92,12 @@ describe('PGN collection index', () => {
     expect(splitPgnCollection('\uFEFF \r\n\t')).toEqual([])
     expect(splitPgnCollection('% Exported games\n' + first)).toHaveLength(1)
   })
+
+  it('flags unsupported variants while preserving the original game numbers', () => {
+    const entries = splitPgnCollection('[Variant "Crazyhouse"]\n' + first + '\n\n[Variant "Standard"]\n' + second)
+    expect(entries[0]).toMatchObject({ id: '1', unsupportedVariant: 'Crazyhouse' })
+    expect(entries[1].unsupportedVariant).toBeUndefined()
+    expect(entries[1].id).toBe('2')
+    expect(readPgn(entries[1].pgn).players.b.name).toBe('Ada')
+  })
 })

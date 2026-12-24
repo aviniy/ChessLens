@@ -48,14 +48,18 @@ function player(name: string | undefined, rating: string | undefined): Player {
   return { name: tag(name) ?? '', rating: Number.isInteger(elo) && elo > 0 ? elo : undefined }
 }
 
+export function isStandardVariant(value?: string): boolean {
+  const variant = tag(value)?.toLowerCase()
+  return !variant || variant === 'standard' || variant === 'chess'
+}
+
 export function readPgn(input: string): Game {
   const text = input.replace(/^\uFEFF/, '').trim()
   if (!text || text.length > 1_000_000) throw new Error('pgn-size')
   const chess = new Chess()
   chess.loadPgn(text)
   const headers = chess.getHeaders()
-  const variant = tag(headers.Variant)?.toLowerCase()
-  if (variant && variant !== 'standard' && variant !== 'chess') throw new Error('unsupported-variant')
+  if (!isStandardVariant(headers.Variant)) throw new Error('unsupported-variant')
   const moves = chess.history({ verbose: true }).map(gameMove)
   if (!moves.length) throw new Error('no-moves')
   const initialFen = readFen(moves[0].fenBefore).initialFen
