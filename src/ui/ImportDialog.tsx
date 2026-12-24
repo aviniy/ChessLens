@@ -136,6 +136,7 @@ export function ImportDialog({ tab, onTab, onClose, language, recent, archive, i
 
         {tab === 'archive' && (
           <div className="cl-archive-content">
+            <small className="cl-archive-notice">{t.archiveNotice}</small>
             <form className="cl-import-form" onSubmit={search}>
               <div className="cl-form-columns">
                 <div><label htmlFor="cl-username">{t.username}</label><input id="cl-username" type="text" value={username} placeholder="username" autoComplete="off" onChange={(event) => setUsername(event.target.value)} /></div>

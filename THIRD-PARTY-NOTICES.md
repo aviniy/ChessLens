@@ -26,4 +26,4 @@ ChessLens embeds the unannotated game score of the 1858 Opera Game. The play was
 
 The download at `source/ChessLens-source.tar.gz` contains this application's source, lockfile and build and deployment scripts. The `vendor-source` directory in the archive contains the exact Chessground and Stockfish.js source releases and the Lite network `nn-61e7af4bb97d.nnue`. Stockfish.js includes its upstream C++ sources and build scripts. The Lite single-thread release is built upstream with Emscripten 6.0.9 using `npm run build-single-lite`. The upstream build reads the network from its `src` folder. Stockfish’s distribution files are copied from the pinned release without modifying their contents. [NNUE input](https://tests.stockfishchess.org/api/nn/nn-61e7af4bb97d.nnue)
 
-The Chess.com name identifies the external public archive service. [Published Data API](https://www.chess.com/news/view/published-data-api)
+ChessLens is an independent project unaffiliated with Chess.com. The Chess.com name identifies the external public archive service. [Published Data API](https://www.chess.com/news/view/published-data-api)

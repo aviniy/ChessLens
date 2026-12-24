@@ -250,7 +250,7 @@ a { color: inherit; }
 .cl-import-form textarea { min-height: 80px; resize: vertical; font-family: Consolas, monospace; }
 .cl-import-form input::placeholder, .cl-import-form textarea::placeholder { color: #9296a2; }
 .cl-form-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-.cl-form-actions small { color: var(--cl-muted); font-size: 11px; }
+.cl-form-actions small, .cl-archive-notice { color: var(--cl-muted); font-size: 11px; }
 .cl-archive-actions { margin-top: 5px; }
 .cl-upload { position: relative; max-width: min(62%, 230px); cursor: pointer; }
 .cl-upload span { overflow: hidden; text-overflow: ellipsis; }

@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+env:
+  CHESSLENS_TEST_BROWSER: /usr/bin/google-chrome
+
 concurrency:
   group: chesslens-pages-${{ github.ref }}
   cancel-in-progress: true
@@ -25,7 +28,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: npm run package:source
@@ -64,7 +66,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - run: npx playwright test --grep 'real WASM' --retries=2
       - name: Import a completed game from the public Chess.com API
         run: npx playwright test --grep 'live Chess.com'
