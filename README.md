@@ -43,6 +43,8 @@ npm run preview
 2. 저장소 **Settings → Pages → Build and deployment**에서 소스로 **GitHub Actions**를 선택합니다.
 3. `main` 브랜치에서 워크플로를 실행합니다. 빌드와 Chromium 테스트를 통과하면 Pages에 배포하고 게시된 URL에서 WASM 분석을 다시 확인합니다. 이어서 Chess.com의 실제 공개 월별 기록에서 한 경기를 열어 첫 수 이후의 포지션을 분석합니다.
 
+Chess.com이 러너에 HTTP 403과 Cloudflare 브라우저 인증 요청을 함께 보내면 워크플로가 PGN 안내를 확인하고 실시간 API 검사를 건너뛰었다는 경고를 남깁니다. 이때는 게시된 화면의 **경기 가져오기 → Chess.com**에서 사용자 이름과 월을 입력해 직접 확인할 수 있습니다.
+
 워크플로는 각 배포에 대응하는 소스 묶음을 같은 사이트에 게시합니다. 별도 정적 호스트에 배포할 때는 `npm run build`와 `npm run package:source`를 순서대로 실행한 후 `dist`를 올립니다. 정적 호스트는 `.wasm`에 `application/wasm`을 사용해야 합니다. 상대 URL로 빌드돼 저장소 하위 경로와 사이트 루트를 모두 지원합니다. [GitHub Pages 공식 가이드](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
 ## English

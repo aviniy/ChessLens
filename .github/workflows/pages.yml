@@ -68,4 +68,4 @@ jobs:
       - run: npm ci
       - run: npx playwright test --grep 'real WASM' --retries=2
       - name: Import a completed game from the public Chess.com API
-        run: npx playwright test --grep 'live Chess.com'
+        run: xvfb-run -a npx playwright test --headed --grep 'live Chess.com'
