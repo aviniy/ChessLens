@@ -6,7 +6,8 @@ import type { Api } from '@lichess-org/chessground/api'
 import { renderResized } from '@lichess-org/chessground/render'
 import { defaults } from '@lichess-org/chessground/state'
 import type { Dests, Key } from '@lichess-org/chessground/types'
-import { copy, gradeName, gradeSymbols, scoreLabel, scoreValue } from './copy'
+import { copy, scoreLabel, scoreValue } from './copy'
+import { GradeBadge } from './GradeBadge'
 import type { BoardView, Language, Promotion, Side } from './types'
 import '@lichess-org/chessground/assets/chessground.base.css'
 import '@lichess-org/chessground/assets/chessground.cburnett.css'
@@ -166,7 +167,7 @@ export function Board({ board, orientation, language, showArrow, onMove }: Board
         <div className="cl-board-ground" ref={element} />
         {grade && lastMove && (
           <div className="cl-board-badge-anchor" style={badgePosition(lastMove[1], orientation)}>
-            <span role="img" className="cl-grade cl-board-badge" data-grade={grade} aria-label={gradeName(language, grade)} title={gradeName(language, grade)}>{gradeSymbols[grade]}</span>
+            <GradeBadge grade={grade} language={language} onBoard />
           </div>
         )}
         {promotion && (

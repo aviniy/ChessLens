@@ -37,6 +37,20 @@ test('reviews an uploaded PGN with real WASM on a Pages project path', async ({ 
   await expect(page.locator('.cl-eval-number')).toHaveText('−M1')
   await page.getByRole('button', { name: 'Statistics' }).click()
   await expect(page.getByRole('heading', { name: 'Move quality' })).toBeVisible()
+  await expect(page.getByRole('rowheader', { name: 'Brilliant', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '한국어로 전환' }).click()
+  await expect(page.getByRole('rowheader', { name: '탁월한 수', exact: true })).toBeVisible()
+  const labels = page.locator('.cl-grade-label')
+  await expect(labels).toHaveCount(10)
+  const misaligned = await labels.evaluateAll((rows) => rows.filter((row) => {
+    const badge = row.querySelector('.cl-grade')!.getBoundingClientRect()
+    const text = row.querySelector('span:last-child')!.getBoundingClientRect()
+    const icon = row.querySelector('svg')!.getBBox()
+    return Math.abs(badge.y + badge.height / 2 - text.y - text.height / 2) > 0.5 ||
+      Math.abs(icon.x + icon.width / 2 - 10) > 0.75 || Math.abs(icon.y + icon.height / 2 - 10) > 0.75
+  }).map((row) => row.textContent))
+  expect(misaligned).toEqual([])
+  await page.getByRole('button', { name: 'Switch to English' }).click()
   await expect(page.locator('.cl-accuracy-number').first()).toHaveText(/%/)
   await expect(page.getByRole('img', { name: 'Evaluation graph by half-move' })).toBeVisible()
   expect(errors).toEqual([])

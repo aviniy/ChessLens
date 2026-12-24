@@ -1,4 +1,4 @@
-import { gradeLabel, GRADE_SYMBOLS, GRADES, phaseLabel } from '../review'
+import { gradeLabel, GRADES, phaseLabel } from '../review'
 import type { Grade, Language, Phase, Score } from './types'
 
 const en = {
@@ -87,7 +87,7 @@ const ko: Copy = {
 
 export const copy = { en, ko }
 
-export { GRADES as grades, GRADE_SYMBOLS as gradeSymbols }
+export { GRADES as grades }
 
 export function gradeName(language: Language, grade: Grade): string {
   return gradeLabel(grade, language)

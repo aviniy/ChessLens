@@ -15,7 +15,7 @@ export const GRADE_SYMBOLS: Record<Grade, string> = {
 };
 
 const LABELS: Record<Grade, Record<Locale, string>> = {
-  brilliant: { en: 'Brilliant', ko: '브릴리언트' },
+  brilliant: { en: 'Brilliant', ko: '탁월한 수' },
   great: { en: 'Great', ko: '훌륭한 수' },
   best: { en: 'Best', ko: '최선수' },
   excellent: { en: 'Excellent', ko: '뛰어난 수' },

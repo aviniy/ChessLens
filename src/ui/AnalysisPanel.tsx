@@ -1,16 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, BarChart3, Boxes, ChartNoAxesColumnIncreasing, ChevronRight, Cpu, GitBranch, ListOrdered, ScanLine, Sparkles, Square } from 'lucide-react'
-import { copy, gradeName, grades, gradeSymbols, percentLabel, phaseName, scoreLabel } from './copy'
-import type { ChessLensViewProps, EngineLineView, Grade, Language, MoveView, StatsView } from './types'
+import { copy, gradeName, grades, percentLabel, phaseName, scoreLabel } from './copy'
+import { GradeBadge } from './GradeBadge'
+import type { ChessLensViewProps, EngineLineView, Language, MoveView, StatsView } from './types'
 
 type PanelProps = Pick<ChessLensViewProps,
   'board' | 'game' | 'ply' | 'language' | 'engine' | 'coach' | 'stats' | 'variations' | 'onOpenVariation' |
   'onDepth' | 'onMultiPv' | 'onAnalyze' | 'onStop' | 'onNavigate' | 'onNavigateVariation' | 'onPlayLine' | 'onExitVariation'>
-
-export function GradeBadge({ grade, language }: { grade: Grade; language: Language }) {
-  const label = gradeName(language, grade)
-  return <span className="cl-grade" data-grade={grade} role="img" aria-label={label} title={label}>{gradeSymbols[grade]}</span>
-}
 
 function LineButton({ line, label, language, onPlay }: {
   line: EngineLineView; label?: string; language: Language; onPlay: () => void
@@ -182,7 +178,12 @@ function Statistics({ stats, game, language, onNavigate }: Pick<PanelProps, 'sta
         <table className="cl-stat-table">
           <thead><tr><th scope="col">{t.moves}</th><th scope="col">{t.white}</th><th scope="col">{t.black}</th></tr></thead>
           <tbody>{grades.map((grade) => <tr key={grade}>
-            <th scope="row"><GradeBadge grade={grade} language={language} /> {gradeName(language, grade)}</th>
+            <th scope="row">
+              <span className="cl-grade-label">
+                <GradeBadge grade={grade} language={language} decorative />
+                <span>{gradeName(language, grade)}</span>
+              </span>
+            </th>
             <td>{stats.players.w.counts[grade] ?? 0}</td><td>{stats.players.b.counts[grade] ?? 0}</td>
           </tr>)}</tbody>
         </table>

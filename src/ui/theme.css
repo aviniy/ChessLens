@@ -178,7 +178,9 @@ a { color: inherit; }
 .cl-line-meta { align-content: center; min-width: 40px; padding: 2px 5px; border-radius: 4px; color: #eed3a7; background: #3a322b; text-align: center; white-space: nowrap; font-weight: 680; }
 .cl-line-san { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .cl-engine-line svg { width: 14px; height: 14px; color: var(--cl-muted); }
-.cl-grade { --cl-grade-color: #b8b2a8; display: inline-grid; place-items: center; width: 18px; height: 18px; flex: none; border-radius: 50%; background: var(--cl-grade-color); color: #1c1920; font-size: 11px; font-weight: 850; line-height: 1; vertical-align: middle; }
+.cl-grade { --cl-grade-color: #b8b2a8; display: inline-flex; width: 20px; height: 20px; flex: none; border-radius: 50%; background: var(--cl-grade-color); color: #1c1920; vertical-align: middle; }
+.cl-grade > svg { display: block; width: 100%; height: 100%; }
+.cl-grade-label { display: flex; align-items: center; gap: 8px; line-height: 20px; }
 .cl-grade[data-grade='brilliant'] { --cl-grade-color: #78ded7; }
 .cl-grade[data-grade='great'] { --cl-grade-color: #87bce7; }
 .cl-grade[data-grade='best'] { --cl-grade-color: #a6d984; }
@@ -220,8 +222,8 @@ a { color: inherit; }
 .cl-moment { display: flex; align-items: center; text-align: left; gap: 7px; width: 100%; margin-top: 5px; padding: 6px; border-radius: 5px; border: 1px solid #393c46; background: #262930; color: #dddce0; font-size: 12px; }
 .cl-moment:hover { border-color: #695538; background: #312a25; }
 .cl-moment strong { margin-right: auto; }
-.cl-moment > span:not(.cl-grade), .cl-moment svg { color: var(--cl-muted); }
-.cl-moment svg { width: 15px; height: 15px; }
+.cl-moment > span:not(.cl-grade), .cl-moment > svg { color: var(--cl-muted); }
+.cl-moment > svg { width: 15px; height: 15px; }
 
 .cl-chart { padding: 12px; }
 .cl-chart-canvas { position: relative; height: 130px; margin-top: 8px; overflow: hidden; }
